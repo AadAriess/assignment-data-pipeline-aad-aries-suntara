@@ -2,12 +2,12 @@
 
 Proyek Data Engineering sesi 3 AI Engineering Bootcamp ini menyiapkan data harga, tanggal transaksi, merek, dimensi, mesin, dan konsumsi bahan bakar mobil. Setiap baris hasil mewakili satu catatan dengan harga teramati.
 
-| Tahap | Baris | Kolom | Sel kosong | Baris duplikat |
-|---|---:|---:|---:|---:|
-| CSV mentah | 205 | 30 | 17 | 4 |
-| Setelah deduplikasi | 201 | 30 | 16 | 0 |
-| Setelah cleaning dan penambahan penanda | 198 | 33 | 0 | 0 |
-| CSV akhir | 198 | 40 | 0 | 0 |
+| Tahap                                   | Baris | Kolom | Sel kosong | Baris duplikat |
+| --------------------------------------- | ----: | ----: | ---------: | -------------: |
+| CSV mentah                              |   205 |    30 |         17 |              4 |
+| Setelah deduplikasi                     |   201 |    30 |         16 |              0 |
+| Setelah cleaning dan penambahan penanda |   198 |    33 |          0 |              0 |
+| CSV akhir                               |   198 |    40 |          0 |              0 |
 
 ## Setup dan eksekusi
 
@@ -38,7 +38,7 @@ uv run --locked python -m unittest discover -s tests -v
 
 ## Sumber dan struktur
 
-Dataset berasal dari `Dataset_Sesi_3.zip` yang diberikan mentor pada poin 4. Pipeline hanya membaca `automobileEDA_dirty_training.csv`. Dua file pembanding, `automobileEDA.csv` dan `automobile_processed.csv`, tidak diperlukan saat menjalankan kode.
+Dataset berasal dari `Dataset_Sesi_3.zip`. Pipeline hanya membaca `automobileEDA_dirty_training.csv`.
 
 ```text
 data-pipeline-assignment/
@@ -71,15 +71,15 @@ data-pipeline-assignment/
 
 Empat baris identik di seluruh kolom dihapus dengan mempertahankan kemunculan pertama. Salah satu duplikat memiliki merek kosong. Itu sebabnya hanya satu merek perlu diisi setelah deduplikasi.
 
-| Kolom | Kosong di awal | Penanganan dan alasan |
-|---|---:|---|
-| `price` | 3 | Keluarkan tiga catatan karena harga menjadi target analisis. Mengisi harga buatan akan memengaruhi distribusi target. |
-| `transaction_date` | 2 | Urutan harian memungkinkan inferensi 10 Februari dan 21 Mei 2025. Isi hanya jika tanggal sebelum dan sesudah terpaut tepat dua hari. Tandai dengan `date_inferred=1`. |
-| `make` | 2 | Isi `unknown` setelah deduplikasi agar tidak menebak merek. |
-| `num-of-doors` | 2 | Pertahankan sebagai kategori teks dan gunakan `unknown` agar jumlah pintu tidak diasumsikan. |
-| `stroke` | 4 | Keempatnya bermesin rotor. Simpan 0 sebagai kode dengan `stroke_not_applicable=1`. Keluarkan baris bertanda ini saat menghitung statistik langkah piston. |
-| `horsepower` | 3 | Isi median tenaga per kelas setelah membuang baris tanpa harga. Dua nilai kelas low menjadi 73 dan satu medium menjadi 116. Penanda `horsepower_imputed=1` membedakan estimasi dari pengukuran. |
-| `horsepower-binned` | 1 | Tenaga 262 melebihi maksimum kelas high yang teramati (207). Beri kelas high dan pertahankan nilai aslinya karena tidak ada bukti kesalahan ukur. |
+| Kolom               | Kosong di awal | Penanganan dan alasan                                                                                                                                                                           |
+| ------------------- | -------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `price`             |              3 | Keluarkan tiga catatan karena harga menjadi target analisis. Mengisi harga buatan akan memengaruhi distribusi target.                                                                           |
+| `transaction_date`  |              2 | Urutan harian memungkinkan inferensi 10 Februari dan 21 Mei 2025. Isi hanya jika tanggal sebelum dan sesudah terpaut tepat dua hari. Tandai dengan `date_inferred=1`.                           |
+| `make`              |              2 | Isi `unknown` setelah deduplikasi agar tidak menebak merek.                                                                                                                                     |
+| `num-of-doors`      |              2 | Pertahankan sebagai kategori teks dan gunakan `unknown` agar jumlah pintu tidak diasumsikan.                                                                                                    |
+| `stroke`            |              4 | Keempatnya bermesin rotor. Simpan 0 sebagai kode dengan `stroke_not_applicable=1`. Keluarkan baris bertanda ini saat menghitung statistik langkah piston.                                       |
+| `horsepower`        |              3 | Isi median tenaga per kelas setelah membuang baris tanpa harga. Dua nilai kelas low menjadi 73 dan satu medium menjadi 116. Penanda `horsepower_imputed=1` membedakan estimasi dari pengukuran. |
+| `horsepower-binned` |              1 | Tenaga 262 melebihi maksimum kelas high yang teramati (207). Beri kelas high dan pertahankan nilai aslinya karena tidak ada bukti kesalahan ukur.                                               |
 
 **Tanggal.** Pandas membaca `transaction_date` sebagai `object`. Pipeline mengonversinya menjadi `datetime64[ns]` dan menulis CSV berformat ISO. Pola `YYYY-MM-DD`, `DD/MM/YYYY`, `MM-DD-YYYY`, dan `DD-Mon-YYYY` dibaca terpisah. Urutan harian dan contoh seperti `01-15-2025` mendukung interpretasi bulan di depan untuk tanggal numerik dengan tanda hubung dan tahun di akhir. Jadi `01-03-2025` berarti 3 Januari. Format asing atau celah yang tidak dapat dipastikan menghentikan proses.
 
@@ -91,21 +91,15 @@ Tenaga dan bobot memiliki satuan dan rentang berbeda. Min–max menggunakan `(x 
 
 Tipe bodi tidak memiliki urutan alami. One-hot encoding menghasilkan lima indikator biner dengan tepat satu nilai aktif per baris. Tabel berikut membulatkan hasil ke enam desimal.
 
-| Nilai awal | Kolom baru | Hasil |
-|---|---|---:|
-| horsepower = 111 | horsepower_minmax | 0.294393 |
+| Nilai awal         | Kolom baru         |    Hasil |
+| ------------------ | ------------------ | -------: |
+| horsepower = 111   | horsepower_minmax  | 0.294393 |
 | curb-weight = 2548 | curb-weight_minmax | 0.411171 |
-| horsepower = 154 | horsepower_minmax | 0.495327 |
-| horsepower = 102 | horsepower_minmax | 0.252336 |
+| horsepower = 154   | horsepower_minmax  | 0.495327 |
+| horsepower = 102   | horsepower_minmax  | 0.252336 |
 
-| body-style | body_convertible | body_hardtop | body_hatchback | body_sedan | body_wagon |
-|---|---:|---:|---:|---:|---:|
-| convertible | 1 | 0 | 0 | 0 | 0 |
-| hatchback | 0 | 0 | 1 | 0 | 0 |
-| sedan | 0 | 0 | 0 | 1 | 0 |
-
-**Untuk pemodelan berikutnya**, pisahkan data latih dan uji sebelum menghitung median, rentang skala, dan kategori dari data latih. Proyek ini menghitung statistik seluruh dataset untuk analisis deskriptif. Pilih representasi fitur yang diperlukan dan hindari memasukkan harga sebagai prediktor harga.
-
-## Pengumpulan
-
-Gunakan nama repository `assignment-data-pipeline-nama-peserta` dengan nama peserta sebenarnya. Letakkan isi folder proyek di root repository. Pastikan mentor dapat mengakses repository dan kirim tautannya.
+| body-style  | body_convertible | body_hardtop | body_hatchback | body_sedan | body_wagon |
+| ----------- | ---------------: | -----------: | -------------: | ---------: | ---------: |
+| convertible |                1 |            0 |              0 |          0 |          0 |
+| hatchback   |                0 |            0 |              1 |          0 |          0 |
+| sedan       |                0 |            0 |              0 |          1 |          0 |
