@@ -1,0 +1,5 @@
+[project]
+name = "data-pipeline-assignment"
+version = "1.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["pandas==2.2.3", "numpy==2.3.5"]

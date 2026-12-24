@@ -1,0 +1,12 @@
+digraph flow {
+graph [bgcolor="#F3F7FA", pad=.28, ranksep=.28, dpi=155]
+node [shape=box, style="rounded,filled", fillcolor="white", color="#CFDDE7", fontname="DejaVu Sans", fontcolor="#12324A", width=5.6, height=.78]
+edge [color="#148578", penwidth=2, arrowsize=.75]
+a [fillcolor="#12324A",fontcolor="white",label=<<B>01   Raw Dataset</B><BR/><FONT POINT-SIZE="11">automobileEDA_dirty_training.csv</FONT>>]
+b [label=<<B>02   Load Data</B><BR/><FONT POINT-SIZE="11">Pandas membaca 205 baris dan 30 kolom</FONT>>]
+c [label=<<B>03   Data Inspection</B><BR/><FONT POINT-SIZE="11">17 sel kosong, 4 duplikat, 4 format tanggal</FONT>>]
+d [label=<<B>04   Data Cleaning</B><BR/><FONT POINT-SIZE="11">Buang duplikat dan 3 baris tanpa harga<BR/>Seragamkan kategori dan tangani nilai kosong</FONT>>]
+e [label=<<B>05   Data Transformation</B><BR/><FONT POINT-SIZE="11">Skala min–max untuk tenaga dan bobot<BR/>One-hot encoding untuk 5 tipe bodi</FONT>>]
+f [fillcolor="#08675F",fontcolor="white",label=<<B>06   Processed Dataset</B><BR/><FONT POINT-SIZE="11">automobileEDA_processed.csv  ·  198 baris × 40 kolom</FONT>>]
+a -> b -> c -> d -> e -> f
+}
